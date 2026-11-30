@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EAD6045 • Simulado &amp; Revisão 80/20 — FEA-USP</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Navigation Bar -->
+    <header class="topbar" role="banner">
+      <div class="topbar-inner">
+        <button type="button" class="brand" id="btn-brand-home" aria-label="Ir para o início">
+          <span class="brand-badge" aria-hidden="true">FEA</span>
+          <span class="brand-text">
+            <strong>EAD6045</strong>
+            <small>Simulado &amp; Revisão</small>
+          </span>
+        </button>
+
+        <nav class="main-nav" aria-label="Navegação principal">
+          <button type="button" class="nav-tab is-active" data-nav="home" id="nav-home">
+            Início
+          </button>
+          <button type="button" class="nav-tab" data-nav="treino" id="nav-treino">
+            Treino Rápido
+          </button>
+          <button type="button" class="nav-tab" data-nav="cheatsheet" id="nav-cheatsheet">
+            Cola 80/20
+          </button>
+        </nav>
+
+        <div class="topbar-actions">
+          <button
+            type="button"
+            class="icon-btn"
+            id="btn-theme-toggle"
+            aria-label="Alternar tema claro ou escuro"
+            title="Alternar tema claro/escuro"
+          >
+            <span id="theme-icon" aria-hidden="true">🌙</span>
+            <span class="btn-label-sm" id="theme-label">Escuro</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Data Warning Banner (shown only if questions/cheatsheet fail to load) -->
+    <div id="data-alert" class="container hidden" role="alert">
+      <div class="alert-banner alert-warning">
+        <strong>Aviso de carregamento:</strong>
+        <span id="data-alert-msg"></span>
+      </div>
+    </div>
+
+    <!-- Main Views Container -->
+    <main class="main-content" id="main-content" tabindex="-1">
+      <!-- ==================== VIEW: HOME (DASHBOARD) ==================== -->
+      <section id="view-home" class="view container">
+        <!-- Hero CTA: Simulado da Prova -->
+        <div class="hero-card">
+          <div class="hero-copy">
+            <span class="pill pill-accent">Modo Prova Oficial</span>
+            <h1>Simulado Completo EAD6045</h1>
+            <p>
+              50 questões sorteadas proporcionalmente entre as 6 aulas, cronômetro regressivo de 2 horas,
+              mapa de navegação com marcação para revisão e relatório detalhado por aula ao final.
+            </p>
+            <div class="hero-meta" id="hero-bank-info">
+              <span>50 questões</span>
+              <span>•</span>
+              <span>120 minutos</span>
+              <span>•</span>
+              <span>Gabarito comentado ao finalizar</span>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary btn-lg" id="btn-start-simulado">
+              Iniciar Simulado da Prova (50 questões • 2h)
+            </button>
+            <button type="button" class="btn btn-secondary hidden" id="btn-resume-simulado">
+              Retomar Simulado em Andamento
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Summary Row -->
+        <div class="kpi-grid" aria-label="Resumo do progresso">
+          <article class="kpi-card">
+            <span class="kpi-label">Questões Respondidas</span>
+            <strong class="kpi-value" id="stat-answered">0 / 0</strong>
+            <span class="kpi-sub" id="stat-attempts">0 respostas registradas</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Acerto Geral</span>
+            <strong class="kpi-value" id="stat-accuracy">—</strong>
+            <span class="kpi-sub" id="stat-accuracy-sub">Responda questões para calcular</span>
+          </article>
+          <article class="kpi-card kpi-card-warn">
+            <span class="kpi-label">Erradas para Revisar</span>
+            <strong class="kpi-value" id="stat-wrong-count">0</strong>
+            <button type="button" class="link-btn" id="btn-review-wrong-quick" disabled>
+              Treinar erros agora →
+            </button>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Simulados Concluídos</span>
+            <strong class="kpi-value" id="stat-exams-done">0</strong>
+            <span class="kpi-sub" id="stat-best-score">Melhor nota: —</span>
+          </article>
+        </div>
+
+        <!-- Two-Column Dashboard Body: Performance by Aula + Quick Training Launcher -->
+        <div class="dashboard-grid">
+          <!-- Performance by Aula -->
+          <section class="panel" aria-labelledby="heading-perf-aula">
+            <div class="panel-header">
+              <div>
+                <h2 id="heading-perf-aula">Desempenho por Aula</h2>
+                <p class="panel-subtitle">Acompanhe sua taxa de acerto em cada bloco da disciplina</p>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm btn-danger-text" id="btn-reset-progress">
+                Resetar Progresso
+              </button>
+            </div>
+            <div id="home-aula-stats" class="aula-stats-list">
+              <!-- Populated by app.js -->
+            </div>
+          </section>
+
+          <!-- Quick Training Configurator -->
+          <section class="panel" aria-labelledby="heading-quick-treino">
+            <div class="panel-header">
+              <div>
+                <h2 id="heading-quick-treino">Modo Treino Rápido</h2>
+                <p class="panel-subtitle">Feedback imediato com explicação e dica 80/20 após cada questão</p>
+              </div>
+            </div>
+
+            <form id="form-treino-home" class="treino-form">
+              <div class="form-group">
+                <label for="treino-aula-select">Filtrar por Aula</label>
+                <select id="treino-aula-select" class="input-control">
+                  <option value="ALL">Todas as Aulas</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Quantidade de Questões</label>
+                <div class="segmented-control" role="radiogroup" aria-label="Quantidade de questões">
+                  <button type="button" class="seg-btn is-active" data-qty="10">10</button>
+                  <button type="button" class="seg-btn" data-qty="20">20</button>
+                  <button type="button" class="seg-btn" data-qty="ALL">Todas</button>
+                </div>
+              </div>
+
+              <div class="treino-availability" id="treino-availability-hint">
+                Disponíveis: —
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block" id="btn-start-treino">
+                Iniciar Treino Rápido
+              </button>
+            </form>
+
+            <div class="quick-cheat-callout">
+              <div>
+                <strong>Precisa revisar cutoffs e fórmulas?</strong>
+                <p>Consulte a Cola 80/20 com busca instantânea por termo ou aula.</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-open-cheatsheet-home">
+                Abrir Cola 80/20
+              </button>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: TREINO CONFIG (from top tab) ==================== -->
+      <section id="view-treino" class="view container hidden">
+        <div class="panel panel-centered">
+          <div class="panel-header">
+            <div>
+              <span class="pill pill-accent">Estudo Ativo</span>
+              <h2>Configurar Treino Rápido</h2>
+              <p class="panel-subtitle">
+                Ordem aleatória com gabarito imediato, explicação completa e dica 80/20.
+              </p>
+            </div>
+          </div>
+
+          <form id="form-treino-tab" class="treino-form">
+            <div class="form-group">
+              <label for="treino-tab-aula-select">Escopo das Questões</label>
+              <select id="treino-tab-aula-select" class="input-control">
+                <option value="ALL">Todas as Aulas</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Quantidade</label>
+              <div class="segmented-control" role="radiogroup" aria-label="Quantidade de questões no treino">
+                <button type="button" class="seg-btn is-active" data-qty-tab="10">10 questões</button>
+                <button type="button" class="seg-btn" data-qty-tab="20">20 questões</button>
+                <button type="button" class="seg-btn" data-qty-tab="ALL">Todas disponíveis</button>
+              </div>
+            </div>
+
+            <div class="treino-availability" id="treino-tab-availability-hint">
+              Disponíveis: —
+            </div>
+
+            <div class="form-actions-row">
+              <button type="submit" class="btn btn-primary btn-lg" id="btn-start-treino-tab">
+                Começar Treino
+              </button>
+              <button type="button" class="btn btn-ghost" data-nav="home">
+                Voltar ao Início
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: QUIZ (SIMULADO & TREINO) ==================== -->
+      <section id="view-quiz" class="view container hidden">
+        <!-- Quiz Sticky Top Bar -->
+        <div class="quiz-header-bar">
+          <div class="quiz-header-left">
+            <span class="pill" id="quiz-mode-badge">Simulado</span>
+            <span class="quiz-progress-text" id="quiz-progress-text">Questão 1 de 50</span>
+          </div>
+
+          <div class="quiz-header-center" id="quiz-timer-wrap">
+            <div class="timer-pill" id="quiz-timer-pill" aria-live="off">
+              <span class="timer-icon" aria-hidden="true">⏱</span>
+              <span class="timer-value" id="quiz-timer-display">120:00</span>
+            </div>
+            <button type="button" class="btn btn-ghost btn-xs" id="btn-timer-pause">Pausar</button>
+            <button type="button" class="btn btn-ghost btn-xs" id="btn-timer-hide">Ocultar</button>
+          </div>
+
+          <div class="quiz-header-right">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-quiz-exit">
+              Sair
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-quiz-finish">
+              Finalizar
+            </button>
+          </div>
+        </div>
+
+        <!-- Linear Progress Bar -->
+        <div class="progress-track progress-track-thin" aria-hidden="true">
+          <div class="progress-fill" id="quiz-progress-bar" style="width: 0%"></div>
+        </div>
+
+        <!-- Quiz Body Layout (Question + Navigator Sidebar) -->
+        <div class="quiz-layout">
+          <!-- Main Question Area -->
+          <div class="quiz-main">
+            <article class="panel question-card" id="question-card">
+              <div class="question-meta">
+                <div class="question-tags">
+                  <span class="tag tag-aula" id="q-aula-tag">Aula</span>
+                  <span class="tag tag-tema" id="q-tema-tag">Tema</span>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-xs flag-btn"
+                  id="btn-flag-question"
+                  aria-pressed="false"
+                >
+                  ⚑ Marcar para revisão
+                </button>
+              </div>
+
+              <h2 class="question-enunciado" id="q-enunciado"></h2>
+
+              <div class="options-list" id="q-options" role="radiogroup" aria-label="Alternativas">
+                <!-- Populated by app.js -->
+              </div>
+
+              <!-- Treino Immediate Action / Feedback Area -->
+              <div class="quiz-inline-actions" id="treino-actions-bar">
+                <button type="button" class="btn btn-primary" id="btn-confirm-answer">
+                  Confirmar Resposta
+                </button>
+                <button type="button" class="btn btn-ghost" id="btn-reveal-answer">
+                  Ver resposta
+                </button>
+              </div>
+
+              <!-- Explanation & 80/20 Tip Box (Treino mode after answering) -->
+              <div class="feedback-box hidden" id="q-feedback-box" aria-live="polite">
+                <div class="feedback-status" id="q-feedback-status"></div>
+                <div class="feedback-body">
+                  <p><strong>Explicação:</strong> <span id="q-feedback-explicacao"></span></p>
+                  <div class="tip-callout" id="q-feedback-dica-wrap">
+                    <strong>Dica 80/20:</strong> <span id="q-feedback-dica"></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Prev / Next Controls -->
+              <div class="question-footer">
+                <button type="button" class="btn btn-secondary" id="btn-prev-q">
+                  ← Anterior
+                </button>
+                <button type="button" class="btn btn-primary" id="btn-next-q">
+                  Próxima →
+                </button>
+              </div>
+            </article>
+
+            <!-- Keyboard Shortcuts Hint -->
+            <div class="shortcuts-hint" aria-label="Atalhos de teclado">
+              <span><kbd>1</kbd>–<kbd>5</kbd> ou <kbd>A</kbd>–<kbd>E</kbd> selecionar</span>
+              <span><kbd>Enter</kbd> confirmar/avançar</span>
+              <span><kbd>←</kbd> <kbd>→</kbd> navegar</span>
+              <span><kbd>M</kbd> marcar revisão</span>
+            </div>
+          </div>
+
+          <!-- Question Navigator Map -->
+          <aside class="panel quiz-sidebar" aria-label="Mapa de questões">
+            <div class="sidebar-header">
+              <h3>Mapa de Questões</h3>
+              <span class="sidebar-counter" id="nav-answered-counter">0/50</span>
+            </div>
+
+            <div class="nav-legend">
+              <span><i class="dot dot-current"></i> Atual</span>
+              <span><i class="dot dot-answered"></i> Respondida</span>
+              <span><i class="dot dot-flagged"></i> Revisão</span>
+            </div>
+
+            <div class="question-map-grid" id="question-map-grid">
+              <!-- Populated by app.js -->
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: RESULTS ==================== -->
+      <section id="view-results" class="view container hidden">
+        <!-- Score Hero -->
+        <div class="panel results-hero">
+          <div class="results-score-block">
+            <span class="pill pill-accent" id="res-mode-label">Resultado do Simulado</span>
+            <h1 class="results-score-big" id="res-score-big">0 / 50 — 0%</h1>
+            <p class="results-summary-line" id="res-summary-line"></p>
+            <div class="results-meta-pills">
+              <span class="meta-chip" id="res-time-spent">Tempo: 00:00</span>
+              <span class="meta-chip meta-chip-ok" id="res-correct-chip">Acertos: 0</span>
+              <span class="meta-chip meta-chip-err" id="res-wrong-chip">Erros: 0</span>
+              <span class="meta-chip" id="res-blank-chip">Em branco: 0</span>
+            </div>
+          </div>
+
+          <div class="results-actions">
+            <button type="button" class="btn btn-primary" id="btn-res-retry-wrong">
+              Treinar Apenas Erradas
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-res-new-simulado">
+              Novo Simulado
+            </button>
+            <button type="button" class="btn btn-ghost" id="btn-res-go-home">
+              Voltar ao Início
+            </button>
+          </div>
+        </div>
+
+        <!-- Performance by Aula in this Session -->
+        <section class="panel" aria-labelledby="heading-res-aulas">
+          <div class="panel-header">
+            <div>
+              <h2 id="heading-res-aulas">Desempenho por Aula &amp; Prioridades de Revisão</h2>
+              <p class="panel-subtitle">Aulas com menor aproveitamento são destacadas para orientar seu estudo</p>
+            </div>
+          </div>
+          <div id="res-aula-breakdown" class="aula-stats-list">
+            <!-- Populated by app.js -->
+          </div>
+        </section>
+
+        <!-- Detailed Question Review -->
+        <section class="panel" aria-labelledby="heading-res-gabarito">
+          <div class="panel-header panel-header-wrap">
+            <div>
+              <h2 id="heading-res-gabarito">Gabarito Comentado</h2>
+              <p class="panel-subtitle">Revise cada questão com explicação completa e dica 80/20</p>
+            </div>
+            <div class="filter-pills" id="res-filter-pills" role="tablist" aria-label="Filtrar questões revisadas">
+              <button type="button" class="filter-pill is-active" data-res-filter="all">Todas</button>
+              <button type="button" class="filter-pill" data-res-filter="wrong">Apenas Erradas</button>
+              <button type="button" class="filter-pill" data-res-filter="correct">Acertadas</button>
+              <button type="button" class="filter-pill" data-res-filter="blank">Em Branco</button>
+            </div>
+          </div>
+
+          <div id="res-questions-list" class="review-list">
+            <!-- Populated by app.js -->
+          </div>
+        </section>
+      </section>
+
+      <!-- ==================== VIEW: CHEATSHEET (COLA 80/20) ==================== -->
+      <section id="view-cheatsheet" class="view container hidden">
+        <div class="panel cheatsheet-toolbar">
+          <div class="cheatsheet-head">
+            <div>
+              <span class="pill pill-accent">Revisão Rápida</span>
+              <h1>Cola 80/20 — EAD6045</h1>
+              <p class="panel-subtitle">Cutoffs, critérios de decisão, fórmulas e pegadinhas clássicas de prova.</p>
+            </div>
+            <span class="match-counter" id="cheat-match-count">0 itens</span>
+          </div>
+
+          <div class="cheatsheet-controls">
+            <div class="search-box">
+              <span class="search-icon" aria-hidden="true">🔍</span>
+              <input
+                type="search"
+                id="cheat-search-input"
+                class="input-control search-input"
+                placeholder="Buscar termo, cutoff, valor ou detalhe (ex: HTMT, AVE, VIF, cópula, NCA, fsQCA)..."
+                autocomplete="off"
+              >
+              <button type="button" class="search-clear hidden" id="btn-cheat-clear" aria-label="Limpar busca">
+                ✕
+              </button>
+            </div>
+
+            <div class="filter-pills" id="cheat-aula-filters" aria-label="Filtrar cola por aula">
+              <!-- Populated by app.js -->
+            </div>
+          </div>
+        </div>
+
+        <div id="cheatsheet-content" class="cheatsheet-sections">
+          <!-- Populated by app.js -->
+        </div>
+      </section>
+    </main>
+
+    <!-- Reusable Confirmation Modal -->
+    <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-card">
+        <h3 id="modal-title">Confirmar ação</h3>
+        <p id="modal-message"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="modal-btn-cancel">Cancelar</button>
+          <button type="button" class="btn btn-primary" id="modal-btn-confirm">Confirmar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <!-- Local Data Scripts (100% offline) -->
+  <script src="questions.js"></script>
+  <script src="cheatsheet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
